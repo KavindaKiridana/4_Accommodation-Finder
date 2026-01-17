@@ -9,88 +9,93 @@ if (!isset($_SESSION['user_id'])) {
 }
 ?>
 
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <h2 class="mb-4">User List</h2>
-            <div class="table-responsive">
-                <table class="table table-bordered">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>#</th>
-                            <th>Username</th>
-                            <th>Email</th>
-                            <th>Role</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php
-                        // Fetch all users from the database
-                        $query = "SELECT * FROM user ORDER BY user_id DESC";
-                        $result = mysqli_query($conn, $query);
+<div class="container mx-auto px-4 py-8">
+    <div class="bg-white rounded-xl shadow-lg p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold text-blue-900">User Management</h2>
+        </div>
 
-                        if (mysqli_num_rows($result) > 0) {
-                            $counter = 1;
-                            while ($row = mysqli_fetch_assoc($result)) {
-                                // Determine the badge color based on user role
-                                $roleBadgeColor = '';
-                                switch (strtolower($row['utype'])) {
-                                    case 'admin':
-                                        $roleBadgeColor = 'bg-danger';
-                                        break;
-                                    case 'landlord':
-                                        $roleBadgeColor = 'bg-success';
-                                        break;
-                                    default:
-                                        $roleBadgeColor = 'bg-primary';
-                                        break;
-                                }
+        <div class="overflow-x-auto">
+            <table id="usersTable" class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gradient-to-r from-blue-900 to-blue-800 text-white">
+                        <th class="py-4 px-6 rounded-tl-lg font-semibold tracking-wide">#</th>
+                        <th class="py-4 px-6 font-semibold tracking-wide">Username</th>
+                        <th class="py-4 px-6 font-semibold tracking-wide">Email</th>
+                        <th class="py-4 px-6 rounded-tr-lg font-semibold tracking-wide">Role</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-700">
+                    <?php
+                    // Fetch all users from the database
+                    $query = "SELECT * FROM user ORDER BY user_id DESC";
+                    $result = mysqli_query($conn, $query);
 
-                                // Determine status badge color
-                               // $statusBadgeColor = $row['status'] == 'active' ? 'bg-success' : 'bg-secondary';
-                                ?>
-                                <tr>
-                                    <td><?php echo $counter++; ?></td>
-                                    <td><?php echo htmlspecialchars($row['username']); ?></td>
-                                    <td><?php echo htmlspecialchars($row['email']); ?></td>
-                                    <td>
-                                        <span class="badge <?php echo $roleBadgeColor; ?>">
-                                            <?php echo ucfirst(htmlspecialchars($row['utype'])); ?>
-                                        </span>
-                                    </td>
-                                   
-                                </tr>
-                                <?php
+                    if (mysqli_num_rows($result) > 0) {
+                        $counter = 1;
+                        while ($row = mysqli_fetch_assoc($result)) {
+                            // Determine the badge color based on user role
+                            $roleBadgeClass = '';
+                            $role = strtolower($row['utype']);
+                            switch ($role) {
+                                case 'admin':
+                                    $roleBadgeClass = 'bg-red-100 text-red-800 border border-red-200';
+                                    break;
+                                case 'landlord':
+                                    $roleBadgeClass = 'bg-green-100 text-green-800 border border-green-200';
+                                    break;
+                                case 'warden':
+                                    $roleBadgeClass = 'bg-yellow-100 text-yellow-800 border border-yellow-200';
+                                    break;
+                                default:
+                                    $roleBadgeClass = 'bg-blue-100 text-blue-800 border border-blue-200';
+                                    break;
                             }
-                        } else {
                             ?>
-                            <tr>
-                                <td colspan="6" class="text-center">No users found</td>
+                            <tr class="hover:bg-blue-50 transition-colors border-b border-gray-100">
+                                <td class="py-4 px-6"><?php echo $counter++; ?></td>
+                                <td class="py-4 px-6 font-medium text-gray-900">
+                                    <?php echo htmlspecialchars($row['username']); ?></td>
+                                <td class="py-4 px-6"><?php echo htmlspecialchars($row['email']); ?></td>
+                                <td class="py-4 px-6">
+                                    <span
+                                        class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium <?php echo $roleBadgeClass; ?>">
+                                        <?php echo ucfirst(htmlspecialchars($row['utype'])); ?>
+                                    </span>
+                                </td>
                             </tr>
                             <?php
                         }
-                        ?>
-                    </tbody>
-                </table>
-            </div>
+                    }
+                    ?>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
 
-<style>
-    .table {
-        background-color: #1e1e1e;
-        color: #ffffff;
-    }
-    
-    .table-dark th {
-        background-color: #343a40;
-    }
-    
-    .badge {
-        font-size: 0.9em;
-        padding: 0.5em 0.75em;
-    }
-</style>
+<script>
+    $(document).ready(function () {
+        $('#usersTable').DataTable({
+            responsive: true,
+            language: {
+                search: "Search:",
+                lengthMenu: "Display _MENU_ users",
+                info: "Showing _START_ to _END_ of _TOTAL_ users",
+                paginate: {
+                    first: "First",
+                    last: "Last",
+                    next: "→",
+                    previous: "←"
+                }
+            },
+            drawCallback: function () {
+                // Optional: apply Tailwind classes to DataTables elements if needed
+                $('.dataTables_length select').addClass('border border-gray-300 rounded-md px-3 py-1 focus:ring-blue-500 focus:border-blue-500');
+                $('.dataTables_filter input').addClass('border border-gray-300 rounded-md px-3 py-1 ml-2 focus:ring-blue-500 focus:border-blue-500');
+            }
+        });
+    });
+</script>
 
 <?php include('../footer.php'); ?>

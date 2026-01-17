@@ -1,7 +1,9 @@
 </main>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-    integrity="sha384-kenU1KFOnpD lijXkE93tSaT9ePWvYrYkJvGkUN05T16LFj/69VhNqR7EoZkJoogz"
-    crossorigin="anonymous"></script>
+<footer class="bg-blue-900 text-white py-2 mt-auto">
+    <div class="container mx-auto text-center text-xs">
+        <p>&copy; <?php echo date("Y"); ?> Accommodation Finder. All rights reserved.</p>
+    </div>
+</footer>
 </body>
 
 </html>

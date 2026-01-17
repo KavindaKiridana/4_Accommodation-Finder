@@ -1,102 +1,95 @@
-<!DOCTYPE html>
-<html lang="en">
+<?php include('../header.php'); ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Location Picker</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
-    <style>
-        body {
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
 
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
+<div class="min-h-screen py-10 px-4 sm:px-6 lg:px-8 bg-gray-50">
+    <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-extrabold text-blue-900 tracking-tight sm:text-4xl">
+                Set Location
+            </h2>
+            <p class="mt-4 text-lg text-gray-500">
+                Double-click on the map to pinpoint the exact location of your property.
+            </p>
+        </div>
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-        }
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+            <div id="map" class="w-full h-96 z-0"></div>
 
-        h3 {
-            color: #17a2b8;
-            margin-bottom: 20px;
-        }
+            <div class="p-6 bg-gray-50 border-t border-gray-200">
+                <form id="myForm" method="post" action="process.php">
+                    <input type="hidden" id="latitude" name="lat">
+                    <input type="hidden" id="longitude" name="lon">
+                </form>
 
-        #map {
-            width: 100%;
-            height: 400px;
-            /* Adjust height as needed */
-            margin-bottom: 20px;
-        }
-
-        .btn {
-            background-color: #17a2b8;
-            color: #ffffff;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background-color: #0b6e87;
-        }
-    </style>
-</head>
-
-<body>
-    <?php include('../header.php'); ?>
-
-    <div class="container">
-        <h3>Add your location by double-clicking on the map</h3>
-
-        <div id="map"></div>
-
-        <form id="myForm" method="post" action="process.php">
-            <input type="hidden" id="latitude" name="lat">
-            <input type="hidden" id="longitude" name="lon">
-        </form>
-
-        <button class="btn" id="confirmBtn">Confirm Location</button>
-        <button class="btn" onclick="redirectToMap()">Cancel</button>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button id="confirmBtn"
+                        class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-200 flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        Confirm Location
+                    </button>
+                    <button onclick="window.history.back()"
+                        class="flex-1 bg-white hover:bg-gray-100 text-gray-700 font-bold py-3 px-6 rounded-lg border border-gray-300 shadow-sm transition duration-200">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
+</div>
 
-    <?php include('../footer.php'); ?>
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+<script>
+    var map = L.map('map').setView([6.822619, 80.041627], 15);
 
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    <script>
-        var map = L.map('map').setView([6.822619, 80.041627], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
 
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-        }).addTo(map);
+    var marker;
 
-        var marker;
+    map.on('dblclick', function (event) {
+        var clickedLocation = event.latlng;
+        if (marker) {
+            marker.setLatLng(clickedLocation);
+        } else {
+            marker = new L.marker(clickedLocation).addTo(map);
+        }
+        document.getElementById("latitude").value = clickedLocation.lat;
+        document.getElementById("longitude").value = clickedLocation.lng;
+    });
 
-        map.on('dblclick', function (event) {
-            var clickedLocation = event.latlng;
-            if (marker) {
-                marker.setLatLng(clickedLocation);
-            } else {
-                marker = new L.marker(clickedLocation).addTo(map);
-            }
-            document.getElementById("latitude").value = clickedLocation.lat;
-            document.getElementById("longitude").value = clickedLocation.lng;
-        });
+    document.getElementById("confirmBtn").addEventListener("click", function () {
+        const lat = document.getElementById("latitude").value;
+        const lon = document.getElementById("longitude").value;
 
-        document.getElementById("confirmBtn").addEventListener("click", function () {
-            if (confirm("Do you want to add this location?")) {
+        if (!lat || !lon) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'No Location Selected',
+                text: 'Please double-click on the map to select a location first.',
+                confirmButtonColor: '#2563eb'
+            });
+            return;
+        }
+
+        Swal.fire({
+            title: 'Confirm Location',
+            text: "Do you want to set this as the property location?",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#2563eb',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Yes, Confirm it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
                 document.getElementById("myForm").submit();
             }
         });
+    });
+</script>
 
-        function redirectToMap() {
-            window.location.href = "map.php";
-        }
-    </script>
-</body>
-
-</html>
+<?php include('../footer.php'); ?>

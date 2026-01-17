@@ -1,5 +1,4 @@
 <?php
-
 require '../config.php';
 $msg = [];
 $verified = true;
@@ -9,14 +8,14 @@ $password = mysqli_real_escape_string($conn, $_POST['password']);
 $password2 = mysqli_real_escape_string($conn, $_POST['password2']);
 $utype = mysqli_real_escape_string($conn, $_POST['utype']);
 $phone = mysqli_real_escape_string($conn, $_POST['phone']);
-//varification parts
 
+// Verification parts
 if ($password !== $password2) {
     $msg[] = "Password confirmation does not match.";
     $verified = false;
 }
 
-//email should be unique
+// Check if email already exists
 $sql = "SELECT email FROM User WHERE email = '$email' ";
 $result = mysqli_query($conn, $sql);
 if (mysqli_num_rows($result) > 0) {
@@ -24,7 +23,7 @@ if (mysqli_num_rows($result) > 0) {
     $verified = false;
 }
 
-//now user will be registered
+// Register user
 if ($verified) {
     $password = password_hash($password, PASSWORD_BCRYPT);
     $sql = "INSERT INTO User (username, email, password, phone, utype) 
@@ -33,33 +32,20 @@ if ($verified) {
     try {
         $result = mysqli_query($conn, $sql);
         if ($result) {
-            echo " <script>alert('successfully registered');</script> ";
-            echo " <script>window.location.href = 'addUser.php';</script> ";
+            header("Location: addUser.php?status=success");
+            exit();
         } else {
-            $msg[] = "failed to register";
-            echo "<script>alert('";
-            foreach ($msg as $x) {
-                echo addslashes($x) . "\\n";
-            // Escape special characters and add new line
-            }
-            echo "');</script>";
-            echo " <script>window.location.href = 'addUser.php';</script> ";
+            $errorMsg = "Failed to register database error.";
+            header("Location: addUser.php?status=error&msg=" . urlencode($errorMsg));
+            exit();
         }
     } catch (mysqli_sql_exception $e) {
-        $msg[] = $e->getMessage();
-        echo "<script>alert('";
-        foreach ($msg as $x) {
-            echo addslashes($x) . "\\n";
-        }
-        echo "');</script>";
-        echo " <script>window.location.href = 'addUser.php';</script> ";
+        $errorMsg = $e->getMessage();
+        header("Location: addUser.php?status=error&msg=" . urlencode($errorMsg));
+        exit();
     }
 } else {
-    $msg[] = "failed to register";
-    echo "<script>alert('";
-    foreach ($msg as $x) {
-        echo addslashes($x) . "\\n";
-    }
-    echo "');</script>";
-    echo " <script>window.location.href = 'addUser.php';</script> ";
+    $errorMsg = implode(". ", $msg);
+    header("Location: addUser.php?status=error&msg=" . urlencode($errorMsg));
+    exit();
 }
